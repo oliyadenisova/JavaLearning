@@ -7,11 +7,13 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ru.oliya.learning.userservice.dto.UserCreateRequest;
+import ru.oliya.learning.contracts.event.UserEvent;
 import ru.oliya.learning.userservice.entity.User;
 import ru.oliya.learning.userservice.exception.EmailAlreadyExistsException;
 import ru.oliya.learning.userservice.exception.UserNotFoundException;
 import ru.oliya.learning.userservice.repository.UserRepository;
 import ru.oliya.learning.userservice.dto.UserUpdateRequest;
+import ru.oliya.learning.userservice.messaging.UserEventProducer;
 
 import java.util.List;
 import java.util.Optional;
@@ -25,6 +27,9 @@ class UserServiceTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private UserEventProducer userEventProducer;
 
     @InjectMocks
     private UserService userService;
@@ -59,6 +64,7 @@ class UserServiceTest {
         assertEquals("test@example.com", result.getEmail());
         assertEquals(25, result.getAge());
         verify(userRepository).save(any(User.class));
+        verify(userEventProducer).send(any(UserEvent.class));
     }
 
     @Test
@@ -141,7 +147,9 @@ class UserServiceTest {
         userService.deleteUser(1L);
         // Assert
         verify(userRepository).delete(user);
+        verify(userEventProducer).send(any(UserEvent.class));
     }
+
     @Test
     void deleteUser_shouldThrowExceptionWhenUserNotFound() {
         // Arrange

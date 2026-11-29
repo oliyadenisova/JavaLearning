@@ -1,24 +1,30 @@
 package ru.oliya.learning.userservice.service;
 
 import java.util.List;
+import java.time.Instant;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import ru.oliya.learning.userservice.dto.UserCreateRequest;
 import ru.oliya.learning.userservice.dto.UserUpdateRequest;
+import ru.oliya.learning.contracts.event.UserEvent;
+import ru.oliya.learning.contracts.event.UserEventType;
 import ru.oliya.learning.userservice.entity.User;
 import ru.oliya.learning.userservice.exception.EmailAlreadyExistsException;
 import ru.oliya.learning.userservice.exception.UserNotFoundException;
 import ru.oliya.learning.userservice.repository.UserRepository;
+import ru.oliya.learning.userservice.messaging.UserEventProducer;
 
 @Service
 public class UserService {
     private static final Logger log =
             LoggerFactory.getLogger(UserService.class);
     private final UserRepository userRepository;
-    public UserService(UserRepository userRepository) {
+    private final UserEventProducer userEventProducer;
+    public UserService(UserRepository userRepository, UserEventProducer userEventProducer) {
         this.userRepository = userRepository;
+        this.userEventProducer = userEventProducer;
     }
 
     public List<User> getAllUsers() {
@@ -36,6 +42,7 @@ public class UserService {
         User savedUser = userRepository.save(user);
         log.info("Пользователь успешно создан. ID: {}", savedUser.getId());
 
+        userEventProducer.send(new UserEvent(UserEventType.USER_CREATED, savedUser.getId(), savedUser.getEmail(), Instant.now()));
         return savedUser;
     }
 
@@ -80,5 +87,8 @@ public class UserService {
         });
         userRepository.delete(user);
         log.info("Пользователь с ID {} успешно удалён", id);
+
+        userEventProducer.send(
+                new UserEvent(UserEventType.USER_DELETED, id, user.getEmail(), Instant.now()));
     }
 }

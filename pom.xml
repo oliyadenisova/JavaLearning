@@ -13,6 +13,8 @@
 <modules>
     <module>module-01-collections</module>
     <module>module-04-user-service-spring</module>
+    <module>module-05-notification-service</module>
+    <module>module-event-contracts</module>
 </modules>
 
 <properties>
