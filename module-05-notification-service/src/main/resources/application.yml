@@ -14,17 +14,21 @@ spring:
         spring.json.value.default.type: "ru.oliya.learning.contracts.event.UserEvent"
         spring.json.use.type.headers: false
 
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
   mail:
-    host: localhost
-    port: 3025
-    username: test
-    password: test
+    host: smtp.yandex.ru
+    port: 465
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
     properties:
       mail:
         smtp:
-          auth: false
-          starttls:
-            enable: false
+          auth: true
+          ssl:
+            enable: true
 
 server:
   port: 8081
